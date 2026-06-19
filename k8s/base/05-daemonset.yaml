@@ -11,6 +11,8 @@ spec:
     metadata:
       labels:
         app: log-agent
+      annotations:
+        sidecar.istio.io/inject: "false"
     spec:
       containers:
         - name: log-agent

@@ -5,6 +5,8 @@ metadata:
   namespace: logging-homework
   labels:
     app: custom-log-app-test
+  annotations:
+    sidecar.istio.io/inject: "false"
 spec:
   containers:
     - name: custom-log-app
