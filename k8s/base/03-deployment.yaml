@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: custom-log-app
-          image: custom-log-app:latest
+          image: custom-log-app:task3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000

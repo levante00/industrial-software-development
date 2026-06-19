@@ -2,7 +2,7 @@
 set -euo pipefail
 
 NAMESPACE="logging-homework"
-IMAGE_NAME="custom-log-app:latest"
+IMAGE_NAME="custom-log-app:task3"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -34,11 +34,10 @@ else
   KUBECTL=(minikube kubectl --)
 fi
 
-echo "Building ${IMAGE_NAME}"
+echo "Building ${IMAGE_NAME} in minikube Docker"
+eval "$(minikube docker-env)"
 docker build -t "${IMAGE_NAME}" .
-
-echo "Loading image into minikube"
-minikube image load "${IMAGE_NAME}"
+eval "$(minikube docker-env -u)"
 
 echo "Applying Kubernetes manifests"
 "${KUBECTL[@]}" apply -f k8s/base/00-namespace.yaml
@@ -48,6 +47,11 @@ echo "Applying Kubernetes manifests"
 "${KUBECTL[@]}" apply -f k8s/base/04-service.yaml
 "${KUBECTL[@]}" apply -f k8s/base/05-daemonset.yaml
 "${KUBECTL[@]}" apply -f k8s/base/06-cronjob.yaml
+
+echo "Recreating app pods to pick up the new image"
+"${KUBECTL[@]}" -n "${NAMESPACE}" delete pod -l app=custom-log-app --ignore-not-found=true
+"${KUBECTL[@]}" -n "${NAMESPACE}" delete pod custom-log-app-test-pod --ignore-not-found=true
+"${KUBECTL[@]}" apply -f k8s/base/02-pod.yaml
 
 echo "Waiting for workloads"
 "${KUBECTL[@]}" -n "${NAMESPACE}" wait --for=condition=Ready pod/custom-log-app-test-pod --timeout=180s
