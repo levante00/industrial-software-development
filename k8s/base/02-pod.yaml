@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: custom-log-app-test-pod
+  namespace: logging-homework
+  labels:
+    app: custom-log-app-test
+spec:
+  containers:
+    - name: custom-log-app
+      image: custom-log-app:latest
+      imagePullPolicy: IfNotPresent
+      ports:
+        - containerPort: 8000
+      env:
+        - name: APP_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: custom-log-app-config
+              key: APP_PORT
+      volumeMounts:
+        - name: app-logs
+          mountPath: /app/logs
+        - name: app-config
+          mountPath: /app/config
+          readOnly: true
+      readinessProbe:
+        httpGet:
+          path: /status
+          port: 8000
+        initialDelaySeconds: 5
+        periodSeconds: 5
+  volumes:
+    - name: app-logs
+      emptyDir: {}
+    - name: app-config
+      configMap:
+        name: custom-log-app-config

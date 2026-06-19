@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+k8s/
+docs/
+scripts/
+README.md
+FIRST_TASK.md
+SECOND_TASK.md
+THIRD_TASK.md
