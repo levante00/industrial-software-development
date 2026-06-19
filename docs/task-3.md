@@ -8,8 +8,6 @@ Adds Prometheus monitoring for the FastAPI app and Istio/Envoy sidecars.
 - minikube running with Docker driver
 - `curl`
 
-This task uses a minimal manually configured Prometheus deployment. Helm, ServiceMonitor, and PodMonitor are not required.
-
 ## Deploy
 
 ```bash
