@@ -1,0 +1,65 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: custom-log-app-virtualservice
+  namespace: logging-homework
+spec:
+  hosts:
+    - "*"
+  gateways:
+    - custom-log-app-gateway
+  http:
+    - name: post-log-with-fault-policy
+      match:
+        - uri:
+            exact: /log
+          method:
+            exact: POST
+      fault:
+        delay:
+          fixedDelay: 2s
+          percentage:
+            value: 100
+        abort:
+          httpStatus: 504
+          percentage:
+            value: 100
+      timeout: 1s
+      retries:
+        attempts: 2
+        perTryTimeout: 1s
+        retryOn: gateway-error,connect-failure,refused-stream,5xx
+      route:
+        - destination:
+            host: custom-log-app-service.logging-homework.svc.cluster.local
+            port:
+              number: 80
+    - name: app-read-routes
+      match:
+        - uri:
+            exact: /
+        - uri:
+            exact: /status
+        - uri:
+            exact: /logs
+        - uri:
+            exact: /metrics
+      route:
+        - destination:
+            host: custom-log-app-service.logging-homework.svc.cluster.local
+            port:
+              number: 80
+    - name: unknown-routes-return-404
+      match:
+        - uri:
+            prefix: /
+      fault:
+        abort:
+          httpStatus: 404
+          percentage:
+            value: 100
+      route:
+        - destination:
+            host: custom-log-app-service.logging-homework.svc.cluster.local
+            port:
+              number: 80

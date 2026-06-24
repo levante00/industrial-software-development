@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: archive-logs
+  namespace: logging-homework
+spec:
+  schedule: "*/10 * * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          annotations:
+            sidecar.istio.io/inject: "false"
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: archive-logs
+              image: curlimages/curl:8.11.1
+              imagePullPolicy: IfNotPresent
+              securityContext:
+                runAsUser: 0
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+                  mkdir -p /app/logs
+                  curl -fsS http://custom-log-app-service/logs -o /app/logs/app.log
+                  timestamp="$(date +%Y%m%d-%H%M%S)"
+                  tar -czf "/tmp/app-logs-${timestamp}.tar.gz" /app/logs/
+                  ls -lh "/tmp/app-logs-${timestamp}.tar.gz"

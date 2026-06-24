@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: custom-log-app
+  namespace: logging-homework
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: custom-log-app
+  template:
+    metadata:
+      labels:
+        app: custom-log-app
+    spec:
+      containers:
+        - name: custom-log-app
+          image: custom-log-app:task3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: APP_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: custom-log-app-config
+                  key: APP_PORT
+          volumeMounts:
+            - name: app-logs
+              mountPath: /app/logs
+            - name: app-config
+              mountPath: /app/config
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /status
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /status
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+      volumes:
+        - name: app-logs
+          emptyDir: {}
+        - name: app-config
+          configMap:
+            name: custom-log-app-config
